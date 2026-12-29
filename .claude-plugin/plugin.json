@@ -1,0 +1,6 @@
+{
+  "name": "quake-source-studio",
+  "version": "2.2.0",
+  "description": "Linux x86_64 earthquake source parameter, InSAR, JointFFI, pre-P clustering, shallow Rayleigh Vs, and reporting plugin.",
+  "skills": "./skills"
+}

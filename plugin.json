@@ -1,0 +1,14 @@
+{
+  "name": "quake-source-studio",
+  "description": "Linux x86_64 earthquake source parameter, multi-sensor InSAR, finite-fault joint inversion, pre-P waveform clustering, shallow Rayleigh Vs structure, and publication-grade reporting plugin with open-source software substitution.",
+  "version": "2.2.0",
+  "platform": "linux-x86_64",
+  "homepage": "https://github.com/jupiter-thersday/quake-source-studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jupiter-thersday/quake-source-studio.git"
+  },
+  "author": {
+    "name": "THL Seismology & Geodesy Studio"
+  }
+}

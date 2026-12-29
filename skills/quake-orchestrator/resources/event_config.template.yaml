@@ -1,0 +1,122 @@
+# Quake Source Studio — 3-Phase Event-Agnostic Configuration Template (v2.2)
+# Populated during Phase 0 after prior research, data inventory/download/QC, and LLM Gate 0 planning.
+
+phase0_prior_and_audit:
+  existing_studies_and_agencies: []  # e.g. [{"source": "USGS", "mw": ..., "lat": ..., "lon": ..., "depth_km": ...}]
+  tectonic_setting: "TBD"            # continental_shallow_crust | subduction_megathrust | oceanic_transform | deep_slab | volcanic
+  onshore: true
+  offshore_water_depth_km: 0.0       # >0 for offshore events (required for pwP water layer in tel4/fort.2)
+  surface_rupture_reported: null     # true | false | null
+  aftershocks_in_sar_window: []      # Flag any Mw >= M_main - 1.5 event inside coseismic SAR window
+  measured_data_audit:
+    workdir_disk_free_gb: null
+    local_stations_total: 0
+    local_stations_clean: 0
+    local_max_azimuth_gap_deg: null
+    tel_stations_clean: 0
+    reg_stations_clean: 0
+    microseism_peak_hz: [0.12, 0.22]
+    sar_tracks_available: []         # e.g. ["S1_Pxxx_Asc", "NISAR_Txxx_Dsc"]
+  llm_phase1_plan:
+    magnitude_regime: "TBD"          # micro_small | small_mod | mod_strong | major | great
+    phase1_enabled_modules: []       # Selected from: p_pick_polarity, relocation, skhash, gcap, ffi, insar, joint_ffi, report
+    skipped_rationale: {}
+    scaling_rationale: ""
+
+event:
+  id: "YYYYMMDD_region_slug"
+  name: "Target Earthquake"
+  origin_utc: "YYYY-MM-DDTHH:MM:SS.SSSZ"
+  lat: null
+  lon: null
+  depth_km: null
+  magnitude: null
+  magnitude_type: "Mw"
+
+paths:
+  workdir: "."
+  local_waveforms_dir: ""
+  local_resp_dir: ""
+  local_picks_file: ""
+  catalog_file: ""
+
+velocity_model:
+  name: "event_1d"
+  provenance: "TBD"                  # regional_literature | user_supplied | crust1.0_column | iasp91_ak135
+  reference_citation: ""
+  shallow_sediment_checked: false
+  source_layers: []                  # [thick_km (0=halfspace), vp, vs, rho, qp, qs] — NEVER copy another region!
+  receiver_layers:
+    - [20.0, 5.80, 3.36, 2.72, 600.0, 300.0]
+    - [15.0, 6.50, 3.75, 2.92, 600.0, 300.0]
+    - [0.0,  8.04, 4.47, 3.32, 1000.0, 500.0]
+  tstar_p: 1.0
+  tstar_s: 4.0
+
+seismic_prep:
+  fdsn_clients: ["EARTHSCOPE", "GFZ", "ORFEUS"]
+  tel_dist_deg: [30.0, 88.0]
+  reg_dist_deg: [10.0, 24.0]
+  near_max_km: 500.0
+  near_cap_az_bins: 12
+  near_cap_dist_edges_km: [20.0, 110.0, 210.0, 360.0]
+  near_ffi_max_stations: 18
+
+gcapjoint:
+  backend: "auto"                    # gcapjoint | mtuq | grond | wphase_external
+  depth_grid_km: []
+  near_band_hz: []
+  tel_p_band_hz: []
+  tel_sh_band_hz: [0.03, 0.09]       # Hard upper cap <= 0.09 Hz
+  reg_sw_band_hz: [0.012, 0.030]
+  target_near_tel_energy_ratio: [0.45, 0.55]
+  jackknife_runs: 30
+
+jointffi:
+  backend: "auto"                    # jointffi_matlab | wasp_oss | pyrocko_kite
+  fault_segments: 1
+  fault_length_km: null
+  fault_width_km: null
+  nx: null
+  ny: null
+  subfault_stf_dt: null
+  n_time_windows: null
+  vr_km_s: 2.8
+  tel_p_band_hz: []
+  tel_sh_band_hz: []
+  sm_vel_band_hz: []
+  tel_shift_sec: null
+  catbdry: null                      # 9 = buried 4-edge | 1 = surface-rupturing top free
+  insar_weights_sweep: [0.0, 0.2, 0.3, 0.5, 1.0, 2.0]
+  max_matlab_workers: 32
+
+insar:
+  enabled: null
+  cband_backend: "auto"              # gmtsar | isce2 | snap_gpt | asf_hyp3 | licsar | gamma
+  lband_backend: "auto"              # gamma_gww | isce3 | nasa_l2_gunw | gmtsar
+  modeling_backend: "auto"           # gbis_okada_matlab | okada_wrapper_py | pyrocko_psgrn
+  check_ionosphere_split_spectrum: false  # Enable for low-latitude L-band SAR
+  use_pixel_offset_tracking: false        # Enable for Mw >= 6.5 near-fault decorrelation
+  proxy_bypass_domains: ["urs.earthdata.nasa.gov"]
+  aoi_pad_deg: null
+
+phase2_opt_in_modules:               # NEVER auto-run in Phase 1; require LLM diagnostic review + explicit user approval
+  pre_p_cluster:
+    approved_by_user: false
+    llm_trigger_evidence: ""
+    cluster_window_sec: [-1.0, 0.0]
+    near_pilot_km: 100.0
+    noise_windows_per_station: 150
+  shallow_rayleigh_structure:
+    approved_by_user: false
+    llm_trigger_evidence: ""
+    period_range_sec: [0.8, 12.0]
+    higher_mode_exclusion_sec: 0.7
+    enforce_monotonic_vs: true
+    quadrant_models: true
+
+reporting:
+  language: "zh"
+  formats: ["md", "html", "pdf", "docx"]
+  forbidden_terms: ["瞬时破裂"]
+  agency_solutions: []
